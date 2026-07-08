@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TyreSense — AI Tyre Health Monitor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/dist/tabler-icons.min.css"/>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-top">
+    <div class="brand">
+      <div class="brand-icon"><i class="ti ti-circle-dotted"></i></div>
+      <div>
+        <p class="brand-name">TyreSense</p>
+        <p class="brand-sub">AI Tyre Health Monitor</p>
+      </div>
+    </div>
+    <nav class="nav">
+      <button class="nav-link active" data-page="monitor"><i class="ti ti-layout-dashboard"></i><span>Live Monitor</span></button>
+      <button class="nav-link" data-page="diagnose"><i class="ti ti-stethoscope"></i><span>Diagnose</span></button>
+      <button class="nav-link" data-page="ai"><i class="ti ti-robot"></i><span>AI Assistant</span></button>
+      <button class="nav-link" data-page="history"><i class="ti ti-history"></i><span>Service History</span></button>
+      <button class="nav-link" data-page="settings"><i class="ti ti-settings"></i><span>Settings</span></button>
+    </nav>
+  </div>
+  <div class="sidebar-foot">
+    <div class="vehicle-pill">
+      <i class="ti ti-car"></i>
+      <div>
+        <p id="sideVehicle">Maruti Swift</p>
+        <p id="sideMeta">2019 · 48,200 km</p>
+      </div>
+    </div>
+    <div class="server-status">
+      <span class="status-dot offline" id="statusDot"></span>
+      <span id="statusText">Checking…</span>
+    </div>
+  </div>
+</aside>
+
+<!-- MOBILE TOPBAR -->
+<header class="topbar">
+  <button class="icon-btn" id="menuBtn"><i class="ti ti-menu-2"></i></button>
+  <span class="brand-name">TyreSense</span>
+  <div style="width:34px"></div>
+</header>
+<div class="backdrop" id="backdrop"></div>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- ════ LIVE MONITOR ════ -->
+  <section class="page active" id="page-monitor">
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">Live Monitor</h1>
+        <p class="page-sub">Real-time AI health scores for all four tyres</p>
+      </div>
+      <div class="overall-pill">
+        <span class="pill-dot" id="pillDot"></span>
+        <span id="pillText">Loading…</span>
+      </div>
+    </div>
+
+    <div class="tyre-grid" id="tyreGrid"></div>
+
+    <div class="monitor-grid">
+      <!-- Tyre detail -->
+      <div class="section-card">
+        <div class="card-head">
+          <p class="card-title">Selected tyre</p>
+          <div class="pos-tabs">
+            <button class="pos-tab active" data-pos="FL">FL</button>
+            <button class="pos-tab" data-pos="FR">FR</button>
+            <button class="pos-tab" data-pos="RL">RL</button>
+            <button class="pos-tab" data-pos="RR">RR</button>
+          </div>
+        </div>
+        <div class="tyre-vis-wrap">
+          <div class="tyre-circle" id="tyreCircle">
+            <div class="tyre-tread" id="tyreTread"></div>
+            <div class="tyre-hub">
+              <span id="hubScore">--</span><small>%</small>
+            </div>
+          </div>
+          <p class="pos-label" id="posLabel">Front Left</p>
+        </div>
+        <div class="tyre-metrics">
+          <div class="tm"><span>Tread</span><strong id="m-tread">--</strong></div>
+          <div class="tm"><span>Pressure</span><strong id="m-pressure">--</strong></div>
+          <div class="tm"><span>Temp</span><strong id="m-temp">--</strong></div>
+          <div class="tm"><span>Wear</span><strong id="m-wear">--</strong></div>
+          <div class="tm"><span>Condition</span><strong id="m-condition">--</strong></div>
+          <div class="tm"><span>Failure type</span><strong id="m-failure">--</strong></div>
+        </div>
+        <button class="primary-btn full-btn" id="getReportBtn">
+          <i class="ti ti-file-description"></i> Get AI Diagnostic Report
+        </button>
+      </div>
+
+      <!-- Sliders -->
+      <div class="section-card">
+        <p class="card-title">Sensor simulator <span class="badge" id="sliderBadge">FL</span></p>
+
+        <div class="sl-group">
+          <div class="sl-top"><label>Tread depth</label><output id="o-tread">5.2 mm</output></div>
+          <input type="range" id="sl-tread" min="1" max="8" value="5.2" step="0.1"/>
+          <div class="sl-hints"><span>1 mm (bald)</span><span>8 mm (new)</span></div>
+        </div>
+        <div class="sl-group">
+          <div class="sl-top"><label>Pressure</label><output id="o-pressure">32 PSI</output></div>
+          <input type="range" id="sl-pressure" min="20" max="45" value="32" step="1"/>
+          <div class="sl-hints"><span>20 PSI (low)</span><span>45 PSI (high)</span></div>
+        </div>
+        <div class="sl-group">
+          <div class="sl-top"><label>Temperature</label><output id="o-temp">38°C</output></div>
+          <input type="range" id="sl-temp" min="20" max="90" value="38" step="1"/>
+          <div class="sl-hints"><span>Cold (20°C)</span><span>Danger (90°C)</span></div>
+        </div>
+        <div class="sl-group">
+          <div class="sl-top"><label>Tyre age</label><output id="o-age">2 yr</output></div>
+          <input type="range" id="sl-age" min="0" max="10" value="2" step="1"/>
+          <div class="sl-hints"><span>New</span><span>10 years</span></div>
+        </div>
+        <div class="sl-group">
+          <div class="sl-top"><label>Vibration level</label><output id="o-vibration">2.0</output></div>
+          <input type="range" id="sl-vibration" min="0" max="10" value="2" step="0.5"/>
+          <div class="sl-hints"><span>None</span><span>Severe (10)</span></div>
+        </div>
+        <div class="sl-group">
+          <div class="sl-top"><label>Wear pattern</label><output id="o-wear">Even</output></div>
+          <input type="range" id="sl-wear" min="0" max="3" value="0" step="1"/>
+          <div class="sl-hints"><span>Even</span><span>Patchy</span></div>
+        </div>
+        <button class="ghost-btn" id="resetBtn"><i class="ti ti-refresh"></i> Reset to defaults</button>
+      </div>
+
+      <!-- Alerts -->
+      <div class="section-card">
+        <p class="card-title">Active alerts</p>
+        <div id="alertList"></div>
+      </div>
+    </div>
+
+    <!-- AI Report Modal -->
+    <div class="modal-bg" id="reportModal">
+      <div class="modal">
+        <div class="modal-head">
+          <p class="modal-title">AI Diagnostic Report</p>
+          <button class="icon-btn" id="closeModal"><i class="ti ti-x"></i></button>
+        </div>
+        <div class="modal-body" id="reportBody">
+          <div class="report-loading"><div class="spinner"></div><p>Generating AI report…</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════ DIAGNOSE ════ -->
+  <section class="page" id="page-diagnose">
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">Tyre Diagnosis</h1>
+        <p class="page-sub">Answer 6 quick questions for an instant diagnosis</p>
+      </div>
+      <button class="ghost-btn-sm" id="restartQuiz"><i class="ti ti-refresh"></i> Restart</button>
+    </div>
+    <div class="diagnose-layout">
+      <div class="quiz-panel">
+        <div class="quiz-progress"><div class="quiz-bar" id="quizBar" style="width:0%"></div></div>
+        <div id="quizSteps">
+          <div class="q-step active" data-step="0">
+            <p class="q-num">1 / 6</p>
+            <p class="q-text">How does your vehicle handle on turns?</p>
+            <div class="q-opts">
+              <button class="q-opt" data-key="handling" data-val="good" data-score="0">Smooth and stable</button>
+              <button class="q-opt" data-key="handling" data-val="slight" data-score="1">Slight pull to one side</button>
+              <button class="q-opt" data-key="handling" data-val="bad" data-score="2">Pulls strongly or feels unstable</button>
+            </div>
+          </div>
+          <div class="q-step" data-step="1">
+            <p class="q-num">2 / 6</p>
+            <p class="q-text">Do you feel vibration in the steering wheel?</p>
+            <div class="q-opts">
+              <button class="q-opt" data-key="vibration" data-val="none" data-score="0">No vibration</button>
+              <button class="q-opt" data-key="vibration" data-val="mild" data-score="1">Mild at high speed</button>
+              <button class="q-opt" data-key="vibration" data-val="strong" data-score="2">Strong at any speed</button>
+            </div>
+          </div>
+          <div class="q-step" data-step="2">
+            <p class="q-num">3 / 6</p>
+            <p class="q-text">When did you last check or rotate your tyres?</p>
+            <div class="q-opts">
+              <button class="q-opt" data-key="lastCheck" data-val="recent" data-score="0">Within last 6 months</button>
+              <button class="q-opt" data-key="lastCheck" data-val="year" data-score="1">6 months – 1 year ago</button>
+              <button class="q-opt" data-key="lastCheck" data-val="old" data-score="2">More than a year ago</button>
+              <button class="q-opt" data-key="lastCheck" data-val="never" data-score="2">Don't remember</button>
+            </div>
+          </div>
+          <div class="q-step" data-step="3">
+            <p class="q-num">4 / 6</p>
+            <p class="q-text">How does your braking feel?</p>
+            <div class="q-opts">
+              <button class="q-opt" data-key="braking" data-val="good" data-score="0">Stops firmly and quickly</button>
+              <button class="q-opt" data-key="braking" data-val="longer" data-score="1">Takes longer than before</button>
+              <button class="q-opt" data-key="braking" data-val="skids" data-score="2">Skids or feels loose</button>
+            </div>
+          </div>
+          <div class="q-step" data-step="4">
+            <p class="q-num">5 / 6</p>
+            <p class="q-text">Any visible damage, cracks, or bulges on the tyre?</p>
+            <div class="q-opts">
+              <button class="q-opt" data-key="damage" data-val="none" data-score="0">No visible damage</button>
+              <button class="q-opt" data-key="damage" data-val="minor" data-score="1">Small cracks or cuts</button>
+              <button class="q-opt" data-key="damage" data-val="bulge" data-score="2">Bulge or large damage</button>
+            </div>
+          </div>
+          <div class="q-step" data-step="5">
+            <p class="q-num">6 / 6</p>
+            <p class="q-text">What roads do you mostly drive on?</p>
+            <div class="q-opts">
+              <button class="q-opt" data-key="roads" data-val="smooth" data-score="0">Smooth highways</button>
+              <button class="q-opt" data-key="roads" data-val="mixed" data-score="1">Mix of city and highway</button>
+              <button class="q-opt" data-key="roads" data-val="rough" data-score="2">Rough or potholed roads</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="diag-result" id="diagResult">
+        <div class="diag-empty">
+          <i class="ti ti-stethoscope"></i>
+          <p>Your diagnosis will appear here as you answer the questions</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════ AI ASSISTANT ════ -->
+  <section class="page" id="page-ai">
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">AI Assistant</h1>
+        <p class="page-sub">TyreAI reads all four tyre readings before every reply</p>
+      </div>
+    </div>
+    <div class="ai-layout">
+      <div class="chat-panel">
+        <div class="chat-top">
+          <div class="chat-avatar"><i class="ti ti-robot"></i></div>
+          <div>
+            <p class="chat-name">TyreAI</p>
+            <p class="chat-sub">Powered by local Ollama model — no API cost</p>
+          </div>
+          <button class="icon-btn" id="clearChat" style="margin-left:auto"><i class="ti ti-trash"></i></button>
+        </div>
+        <div class="chat-msgs" id="chatMsgs">
+          <div class="msg ai">
+            <div class="msg-av"><i class="ti ti-robot"></i></div>
+            <div class="msg-bubble">Hi! I'm TyreAI. I can see all four of your tyres' live readings. Ask me anything — like "which tyre needs replacing first?" or use a suggestion on the right.</div>
+          </div>
+        </div>
+        <form class="chat-form" id="chatForm">
+          <input type="text" id="chatInput" placeholder="Ask about your tyres…" autocomplete="off"/>
+          <button type="submit" class="send-btn"><i class="ti ti-arrow-up"></i></button>
+        </form>
+      </div>
+      <div class="ai-side">
+        <div class="section-card">
+          <p class="card-title">Live tyre data</p>
+          <div id="aiDataList"></div>
+        </div>
+        <div class="section-card">
+          <p class="card-title">Suggestions</p>
+          <div class="quick-list">
+            <button class="quick-q" data-q="Which of my four tyres needs the most urgent attention right now?">Which tyre is most urgent?</button>
+            <button class="quick-q" data-q="How many km do I have left before I need to replace my tyres?">Km before replacement?</button>
+            <button class="quick-q" data-q="Is it safe to go on a long highway drive today?">Safe for long drive?</button>
+            <button class="quick-q" data-q="Are my tyre pressures correct for my vehicle?">Are pressures correct?</button>
+            <button class="quick-q" data-q="Give me a complete diagnosis of all four tyres with a priority action list.">Full tyre diagnosis</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════ HISTORY ════ -->
+  <section class="page" id="page-history">
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">Service History</h1>
+        <p class="page-sub">Past tyre checks, rotations and replacements</p>
+      </div>
+      <button class="primary-btn" id="addHistoryBtn"><i class="ti ti-plus"></i> Add entry</button>
+    </div>
+    <div class="section-card" style="margin:0 2rem 2rem">
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Date</th><th>Tyre</th><th>Action</th><th>Tread at service</th><th>Cost</th><th>Status</th></tr></thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════ SETTINGS ════ -->
+  <section class="page" id="page-settings">
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">Settings</h1>
+        <p class="page-sub">Vehicle profile, tyre specs &amp; AI configuration</p>
+      </div>
+    </div>
+    <div class="settings-grid">
+      <div class="section-card">
+        <p class="card-title">Vehicle</p>
+        <div class="field"><label>Make &amp; Model</label><input id="v-model" value="Maruti Suzuki Swift"/></div>
+        <div class="field-row">
+          <div class="field"><label>Year</label><input type="number" id="v-year" value="2019"/></div>
+          <div class="field"><label>Fuel</label>
+            <select id="v-fuel"><option>Petrol</option><option>Diesel</option><option>CNG</option><option>Electric</option></select>
+          </div>
+        </div>
+        <div class="field"><label>Odometer (km)</label><input type="number" id="v-km" value="48200"/></div>
+      </div>
+      <div class="section-card">
+        <p class="card-title">Tyre specifications</p>
+        <div class="field"><label>Tyre size</label><input id="t-size" value="175/65 R14"/></div>
+        <div class="field-row">
+          <div class="field"><label>Recommended pressure (PSI)</label><input type="number" id="t-pressure" value="32"/></div>
+          <div class="field"><label>Replace below (mm)</label><input type="number" id="t-replace" value="2" step="0.1"/></div>
+        </div>
+        <div class="field"><label>Max tyre age (years)</label><input type="number" id="t-age" value="5"/></div>
+      </div>
+      <div class="section-card">
+        <p class="card-title">AI Backend</p>
+        <p class="card-sub">All AI runs locally. No internet or API key needed.</p>
+        <div class="field"><label>Flask backend URL</label><input id="backend-url" value="http://localhost:5000"/></div>
+        <div class="field"><label>Ollama URL</label><input id="ollama-url" value="http://localhost:11434"/></div>
+        <div class="field"><label>Model name</label><input id="ollama-model" value="llama3.2:1b"/></div>
+        <button class="ghost-btn" id="testBtn"><i class="ti ti-plug"></i> Test connection</button>
+        <p class="test-result" id="testResult"></p>
+      </div>
+    </div>
+    <div class="settings-foot">
+      <button class="primary-btn" id="saveBtn"><i class="ti ti-device-floppy"></i> Save settings</button>
+      <span class="save-toast" id="saveToast">Saved!</span>
+    </div>
+  </section>
+
+</main>
+
+<!-- MOBILE BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="bnav active" data-page="monitor"><i class="ti ti-layout-dashboard"></i><span>Monitor</span></button>
+  <button class="bnav" data-page="diagnose"><i class="ti ti-stethoscope"></i><span>Diagnose</span></button>
+  <button class="bnav" data-page="ai"><i class="ti ti-robot"></i><span>AI</span></button>
+  <button class="bnav" data-page="history"><i class="ti ti-history"></i><span>History</span></button>
+  <button class="bnav" data-page="settings"><i class="ti ti-settings"></i><span>Settings</span></button>
+</nav>
+
+<script src="js/state.js"></script>
+<script src="js/api.js"></script>
+<script src="js/monitor.js"></script>
+<script src="js/diagnose.js"></script>
+<script src="js/chat.js"></script>
+<script src="js/history.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
