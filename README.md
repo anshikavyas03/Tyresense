@@ -1,107 +1,116 @@
-# TyreSense — AI Tyre Health Monitor
+# TyreSense - AI Tyre Health Monitor
 
-Predictive tyre maintenance system with ML + local LLM.
+TyreSense is an offline-first predictive-maintenance application that combines machine learning and a local large language model to turn tyre sensor readings into actionable diagnostic reports.
 
-## Folder structure
+## Highlights
 
+- Predicts tyre condition (`Safe`, `Warning`, or `Replace`) and likely failure type from sensor data.
+- Uses two Random Forest classifiers with SMOTE to address class imbalance during training.
+- Generates plain-English diagnostic reports with locally hosted Ollama and Llama 3.2 - no cloud API key required.
+- Provides an interactive Flask-powered dashboard with live monitoring, a symptom questionnaire, an AI assistant, and service-history tracking.
+- Runs locally with Python, Flask, and vanilla JavaScript.
+
+## Architecture
+
+```text
+Sensor readings / questionnaire
+            |
+            v
+Flask REST API
+  |-- Random Forest classifiers -> tyre condition and failure type
+  |-- Ollama + Llama 3.2 -> natural-language diagnostic report
+            |
+            v
+Interactive web dashboard
 ```
-tyresense/
+
+## Tech Stack
+
+| Area | Technology |
+| --- | --- |
+| Machine learning | scikit-learn, Random Forest, SMOTE, Pandas, NumPy |
+| Local LLM | Ollama, Llama 3.2 |
+| Backend | Python, Flask, Flask-CORS |
+| Frontend | HTML, CSS, vanilla JavaScript |
+| Data | Generated sensor dataset (CSV) |
+
+## Project Structure
+
+```text
+Tyresense/
 ├── backend/
-│   ├── app.py                  ← Flask API server
-│   ├── model.py                ← ML prediction logic
-│   ├── report.py               ← Ollama LLM report generation
-│   ├── train.py                ← Train ML models
-│   ├── generate_dataset.py     ← Generate synthetic dataset
-│   ├── requirements.txt
-│   └── model/                  ← Saved .pkl files (after training)
+│   ├── app.py                  # Flask API server
+│   ├── model.py                # ML prediction logic
+│   ├── report.py               # Ollama diagnostic-report generation
+│   ├── train.py                # Model training and evaluation
+│   ├── generate_dataset.py     # Synthetic dataset generator
+│   └── requirements.txt
 ├── frontend/
 │   ├── index.html
 │   ├── css/style.css
-│   └── js/
-│       ├── state.js            ← Global app state
-│       ├── api.js              ← Backend API calls
-│       ├── monitor.js          ← Live monitor page
-│       ├── diagnose.js         ← Questionnaire diagnosis
-│       ├── chat.js             ← AI chat
-│       ├── history.js          ← Service log
-│       ├── settings.js         ← Settings page
-│       └── app.js              ← Navigation & bootstrap
-└── dataset/
-    └── tyre_data.csv           ← Generated dataset
+│   └── js/                     # UI state, API, monitor, diagnosis, chat, history
+├── dataset/
+│   └── tyre_data.csv
+└── README.md
 ```
 
----
+## Run Locally
 
-## Setup (do this once)
+### 1. Install dependencies
 
-### 1. Install Python dependencies
 ```bash
 cd backend
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
-### 2. Generate dataset
+### 2. Generate the dataset and train the models
+
 ```bash
 python generate_dataset.py
-```
-
-### 3. Train ML models
-```bash
 python train.py
 ```
-You should see ~95%+ accuracy for both classifiers.
 
-### 4. Install and start Ollama
-Download from https://ollama.com/download, then:
+The training script prints classification accuracy and a classification report for both models, then saves the generated model files locally under `backend/model/`.
+
+### 3. Install and start Ollama
+
+Install [Ollama](https://ollama.com/download), then run:
+
 ```bash
 ollama pull llama3.2:1b
 ollama serve
 ```
 
-### 5. Start Flask backend
+### 4. Start the application
+
+In one terminal:
+
 ```bash
+cd backend
 python app.py
 ```
-Backend runs at http://localhost:5000
 
-### 6. Open the frontend
-In a new terminal:
+In a second terminal:
+
 ```bash
 cd frontend
 python3 -m http.server 8080
 ```
-Open http://localhost:8080
 
----
+Open [http://localhost:8080](http://localhost:8080).
 
-## How it works
+## Core Workflows
 
-```
-User inputs sensor values (sliders / manual entry)
-        ↓
-Flask /api/predict  →  Random Forest predicts condition + failure type
-        ↓
-Flask /api/report   →  Ollama LLM generates plain-English diagnostic report
-        ↓
-Flask /api/chat     →  TyreAI answers freeform questions using live tyre data
-```
+- **Live Monitor:** Adjust tyre readings and view predicted health information.
+- **Diagnosis:** Answer a six-question symptom check for a recommended action.
+- **AI Assistant:** Ask questions using live tyre data as context.
+- **Service History:** Record and review maintenance activity.
+- **Settings:** Configure vehicle, tyre, backend, and Ollama preferences.
 
-## Pages
+## Notes
 
-| Page | What it does |
-|---|---|
-| Live Monitor | Health scores for all 4 tyres, sensor sliders, AI report modal |
-| Diagnose | 6-question quiz → instant diagnosis + recommended actions |
-| AI Assistant | Freeform chat with TyreAI, reads all 4 tyre readings |
-| Service History | Past maintenance log, add new entries |
-| Settings | Vehicle profile, tyre specs, backend/Ollama config |
+The included dataset is synthetically generated for demonstration and model-development purposes. Model files, local environment settings, caches, and API secrets are intentionally excluded from version control.
 
-## Tech stack
+## Author
 
-| Layer | Technology |
-|---|---|
-| ML model | Random Forest (scikit-learn) + SMOTE (imbalanced-learn) |
-| LLM | Ollama + Llama 3.2 1B (local, free) |
-| Backend | Flask (Python) |
-| Frontend | HTML + CSS + Vanilla JS |
-| Cost | ₹0 — no API key, no internet needed |
+[Anshika Vyas](https://github.com/anshikavyas03)
