@@ -4,7 +4,7 @@ const WEAR_LABELS = ['Even','Centre wear','Edge wear','Patchy wear'];
 const POS_LABELS  = {FL:'Front Left',FR:'Front Right',RL:'Rear Left',RR:'Rear Right'};
 
 const APP = {
-  backendUrl:   'http://localhost:5000',
+  backendUrl:   ['localhost', '127.0.0.1'].includes(window.location.hostname) ? 'http://localhost:5000' : window.location.origin,
   ollamaUrl:    'http://localhost:11434',
   ollamaModel:  'llama3.2:1b',
 
