@@ -114,3 +114,16 @@ The included dataset is synthetically generated for demonstration and model-deve
 ## Author
 
 [Anshika Vyas](https://github.com/anshikavyas03)
+
+
+---
+
+## Deploy on Render
+
+TyreSense can be deployed as a single Render web service. The deployment serves the Flask API and frontend together, trains the demo models during the build, and uses the rule-based report fallback when a hosted Ollama instance is unavailable.
+
+1. In Render, select **New +** → **Blueprint** and connect this repository.
+2. Render will detect `render.yaml`; approve the service configuration and deploy.
+3. Open the generated Render URL. ML predictions and diagnostic reports will work online.
+
+> The free deployment does not include a local Ollama server. The AI chat and full Ollama-generated reports remain available when running TyreSense locally with `ollama serve`.

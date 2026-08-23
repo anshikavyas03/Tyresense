@@ -10,10 +10,13 @@ Endpoints:
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 import requests
+from pathlib import Path
+import os
 from model  import predict
 from report import generate_report, SYSTEM
 
-app = Flask(__name__)
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+app = Flask(__name__, static_folder=str(PROJECT_ROOT / 'frontend'), static_url_path='')
 CORS(app)
 
 WEAR_MAP = {0:'Even', 1:'Centre wear', 2:'Edge wear', 3:'Patchy wear'}
@@ -30,7 +33,11 @@ def parse_sensor(d):
         'km_driven':    float(d.get('km_driven',    10000)),
     }
 
-# ── Health check ─────────────────────────────────
+# ── Frontend and health check ───────────────────────────
+@app.route('/')
+def serve_frontend():
+    return app.send_static_file('index.html')
+
 @app.route('/api/health')
 def health():
     return jsonify({'status':'ok','message':'TyreSense backend running'})
@@ -137,4 +144,5 @@ def api_chat():
 if __name__ == '__main__':
     print("TyreSense backend → http://localhost:5000")
     print("Make sure you ran: python generate_dataset.py && python train.py")
-    app.run(debug=True, port=5000)
+    port = int(os.environ.get('PORT', 5000))
+    app.run(host='0.0.0.0', debug=False, port=port)
